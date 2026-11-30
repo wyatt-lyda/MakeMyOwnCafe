@@ -1,20 +1,8 @@
 package cafe.drinks;
 
-import java.util.HashMap;
-import java.util.Map;
-
-public final class Vanilla extends DrinkDecorator {
+/** Adds one unit of vanilla to the wrapped drink. */
+public final class Vanilla extends AddedIngredientDecorator {
     public Vanilla(Drink drink) {
-        super(drink);
-    }
-
-    @Override
-    public Map<String, Integer> ingredients() {
-        Map<String, Integer> ingredients =
-                new HashMap<>(super.ingredients());
-
-        ingredients.merge("vanilla", 1, Integer::sum);
-
-        return Map.copyOf(ingredients);
+        super(drink, "vanilla");
     }
 }

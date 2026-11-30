@@ -26,7 +26,7 @@ class DrinkFactoryTest {
     @Test
     void rejectsUnknownDrinkType() {
         assertThrows(IllegalArgumentException.class, () ->
-                DrinkFactory.create("mocha", Temperature.HOT, Map.of())
+                DrinkFactory.create("milkshake", Temperature.HOT, Map.of())
         );
     }
 
