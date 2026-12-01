@@ -84,4 +84,13 @@ class PartialCreditScoringStrategyTest {
 
         assertEquals(100, strategy.score(lowercaseOrder, latte(Temperature.HOT, 1, 2)));
     }
+
+    @Test
+    void zeroRequestedAndMadeIngredientEarnsFullCredit() {
+        Order zeroIngredientOrder = new Order(
+                "Latte", Temperature.HOT, Map.of("milk", 0));
+
+        assertEquals(100, strategy.score(
+                zeroIngredientOrder, latte(Temperature.HOT, 0, 0)));
+    }
 }

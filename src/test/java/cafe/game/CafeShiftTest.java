@@ -295,4 +295,30 @@ class CafeShiftTest {
             assertEquals(100, shift.serveDrink().score(), customerType);
         }
     }
+
+    @Test
+    void defaultListenerHandlesAllEvents() {
+        CafeShift shift = shiftWith("regular", 1);
+        GameListener listener = new GameListener() {};
+
+        shift.addListener(listener);
+
+        assertDoesNotThrow(() -> {
+            shift.startNextCustomer();
+            makePerfectRegularLatte(shift);
+            shift.serveDrink();
+        });
+    }
+
+    @Test
+    void emptyShiftHasZeroAverageScore() {
+        CafeShift shift = shiftWith("regular", 2);
+
+        ShiftSummary summary = shift.summary();
+
+        assertEquals(0, summary.customersServed());
+        assertEquals(0, summary.totalScore());
+        assertEquals(0, summary.totalEarnedCents());
+        assertEquals(0, summary.averageScore());
+    }
 }

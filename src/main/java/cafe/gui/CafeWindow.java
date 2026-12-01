@@ -7,6 +7,7 @@ import cafe.game.GameListener;
 import cafe.game.ShiftSummary;
 import cafe.scoring.Difficulty;
 
+
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.Timer;
