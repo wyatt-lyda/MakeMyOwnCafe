@@ -15,7 +15,10 @@ public final class GameScreen extends PolkaDotPanel {
         StatusBar statusBar = new StatusBar(shift);
         CustomerPanel customerPanel = new CustomerPanel();
         CupPanel cupPanel = new CupPanel();
-        ControlPanel controlPanel = new ControlPanel(controller);
+        ControlPanel controlPanel = new ControlPanel(
+                controller,
+                shift.unlockedIngredients()
+        );
 
         add(statusBar, BorderLayout.NORTH);
         add(customerPanel, BorderLayout.WEST);

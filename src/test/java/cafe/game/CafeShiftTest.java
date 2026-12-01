@@ -321,4 +321,67 @@ class CafeShiftTest {
         assertEquals(0, summary.totalEarnedCents());
         assertEquals(0, summary.averageScore());
     }
+
+    @Test
+    void defaultShiftUnlocksAllIngredients() {
+        CafeShift shift = shiftWith("regular", 3);
+
+        assertEquals(
+                List.of("espresso", "milk", "vanilla",
+                        "chocolate", "caramel", "foam"),
+                shift.unlockedIngredients()
+        );
+    }
+
+    @Test
+    void shiftOnlyAllowsUnlockedIngredients() {
+        CafeShift shift = new CafeShift(
+                new CafeGame(new RecipeScoringStrategy()),
+                alwaysCustomerType("regular"),
+                3,
+                List.of("espresso", "milk")
+        );
+
+        assertEquals(
+                List.of("espresso", "milk"),
+                shift.unlockedIngredients()
+        );
+
+        shift.startNextCustomer();
+        shift.startDrink("Latte", Temperature.HOT);
+
+        shift.addIngredient("espresso");
+        shift.addIngredient("milk");
+
+        assertEquals(1, shift.currentDrink().ingredients().get("espresso"));
+        assertEquals(1, shift.currentDrink().ingredients().get("milk"));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> shift.addIngredient("vanilla"));
+
+        assertFalse(shift.currentDrink().ingredients().containsKey("vanilla"));
+    }
+
+    @Test
+    void cannotAddNullIngredient() {
+        CafeShift shift = shiftWith("regular", 3);
+
+        shift.startNextCustomer();
+        shift.startDrink("Latte", Temperature.HOT);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> shift.addIngredient(null));
+    }
+
+    @Test
+    void unlockedIngredientsAreCaseInsensitive() {
+        CafeShift shift = shiftWith("regular", 3);
+
+        shift.startNextCustomer();
+        shift.startDrink("Latte", Temperature.HOT);
+
+        shift.addIngredient("ESPRESSO");
+
+        assertEquals(1, shift.currentDrink().ingredients().get("espresso"));
+    }
 }

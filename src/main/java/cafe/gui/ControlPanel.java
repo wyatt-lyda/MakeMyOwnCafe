@@ -16,6 +16,7 @@ import java.awt.FlowLayout;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.List;
 
 /**
  * VIEW + input: the row of buttons the player clicks. Clicks are handed to the
@@ -29,8 +30,16 @@ public final class ControlPanel extends JPanel implements GameListener {
     private final CuteButton serveButton = new CuteButton("Serve drink");
     private final CuteButton startOverButton = new CuteButton("New cup");
     private final CuteButton nextCustomerButton = new CuteButton("Next customer");
+    private final List<String> unlockedIngredients;
 
     public ControlPanel(CafeController controller) {
+        this(controller, IngredientFactory.availableIngredients());
+    }
+
+    public ControlPanel(CafeController controller,
+                        List<String> unlockedIngredients) {
+        this.unlockedIngredients = List.copyOf(unlockedIngredients);
+
         setOpaque(false);
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 
@@ -69,10 +78,19 @@ public final class ControlPanel extends JPanel implements GameListener {
 
         for (String ingredientName : IngredientFactory.availableIngredients()) {
             CuteButton button = new CuteButton(capitalize(ingredientName));
-            button.addActionListener(event -> controller.addIngredient(ingredientName));
+
+            if (!unlockedIngredients.contains(ingredientName)) {
+                button.setText(capitalize(ingredientName) + " (Locked)");
+                button.setToolTipText("Unlocks on a later day");
+            }
+
+            button.addActionListener(
+                    event -> controller.addIngredient(ingredientName));
+
             ingredientButtons.put(ingredientName, button);
             row.add(button);
         }
+
         return row;
     }
 
@@ -138,8 +156,12 @@ public final class ControlPanel extends JPanel implements GameListener {
         for (CuteButton button : temperatureButtons.values()) {
             button.setEnabled(enabled);
         }
-        for (CuteButton button : ingredientButtons.values()) {
-            button.setEnabled(enabled);
+        for (Map.Entry<String, CuteButton> entry
+                : ingredientButtons.entrySet()) {
+
+            entry.getValue().setEnabled(
+                    enabled && unlockedIngredients.contains(entry.getKey())
+            );
         }
         serveButton.setEnabled(enabled);
         startOverButton.setEnabled(enabled);

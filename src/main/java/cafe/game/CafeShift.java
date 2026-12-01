@@ -10,6 +10,7 @@ import cafe.factory.IngredientFactory;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * One work shift: a fixed number of customers, one after another.
@@ -23,6 +24,7 @@ public final class CafeShift {
     private final CustomerSource customerSource;
     private final int customersInShift;
     private final List<GameListener> listeners = new ArrayList<>();
+    private final List<String> unlockedIngredients;
 
     private Customer currentCustomer;
     private Drink currentDrink;
@@ -30,13 +32,25 @@ public final class CafeShift {
     private int totalScore;
     private int totalEarnedCents;
 
-    public CafeShift(CafeGame game, CustomerSource customerSource, int customersInShift) {
+
+    public CafeShift(CafeGame game, CustomerSource customerSource,
+                     int customersInShift) {
+        this(game, customerSource, customersInShift,
+                IngredientFactory.availableIngredients());
+    }
+
+    public CafeShift(CafeGame game, CustomerSource customerSource,
+                     int customersInShift,
+                     List<String> unlockedIngredients) {
         if (customersInShift < 1) {
-            throw new IllegalArgumentException("A shift needs at least one customer");
+            throw new IllegalArgumentException(
+                    "A shift needs at least one customer");
         }
+
         this.game = game;
         this.customerSource = customerSource;
         this.customersInShift = customersInShift;
+        this.unlockedIngredients = List.copyOf(unlockedIngredients);
     }
 
     // ---------------------------------------------------------------- observers
@@ -80,7 +94,16 @@ public final class CafeShift {
     public void addIngredient(String ingredientName) {
         requireDrink();
 
-        currentDrink = IngredientFactory.addIngredient(ingredientName, currentDrink);
+        if (ingredientName == null ||
+                !unlockedIngredients.contains(
+                        ingredientName.toLowerCase(Locale.ROOT))) {
+            throw new IllegalArgumentException(
+                    "Ingredient is unavailable: " + ingredientName);
+        }
+
+        currentDrink = IngredientFactory.addIngredient(
+                ingredientName, currentDrink);
+
         notifyDrinkChanged();
     }
 
@@ -112,6 +135,10 @@ public final class CafeShift {
     }
 
     // ---------------------------------------------------------------- queries (views read these)
+
+    public List<String> unlockedIngredients() {
+        return unlockedIngredients;
+    }
 
     public boolean isShiftOver() {
         return customersServed >= customersInShift;

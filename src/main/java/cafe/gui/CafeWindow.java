@@ -71,7 +71,8 @@ public final class CafeWindow extends JFrame {
                         new Random(),
                         dayManager.availableCustomerTypes()
                 ),
-                dayManager.customersForDay()
+                dayManager.customersForDay(),
+                dayManager.unlockedIngredients()
         );
 
         setTitle("Make My Own Cafe - Day " + dayManager.currentDay());
