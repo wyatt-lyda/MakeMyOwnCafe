@@ -6,7 +6,7 @@ import cafe.game.CafeShift;
 import cafe.game.GameListener;
 import cafe.game.ShiftSummary;
 import cafe.scoring.Difficulty;
-
+import cafe.game.CafeDayManager;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
@@ -23,18 +23,21 @@ public final class CafeWindow extends JFrame {
     private static final String START_CARD = "start";
     private static final String GAME_CARD = "game";
     private static final String SUMMARY_CARD = "summary";
-    private static final int CUSTOMERS_PER_SHIFT = 5;
     private static final int SUMMARY_DELAY_MILLISECONDS = 1800;
 
     private final CardLayout cardLayout = new CardLayout();
     private final JPanel cards = new JPanel(cardLayout);
-    private final SummaryScreen summaryScreen = new SummaryScreen(this::showStartScreen);
+    private CafeDayManager dayManager = new CafeDayManager();
+    private Difficulty currentDifficulty;
+
+    private final SummaryScreen summaryScreen =
+            new SummaryScreen(this::startNextDay);
     private GameScreen gameScreen;
 
     public CafeWindow() {
         super("Make My Own Cafe");
 
-        cards.add(new StartScreen(this::startShift), START_CARD);
+        cards.add(new StartScreen(this::startNewGame), START_CARD);
         cards.add(summaryScreen, SUMMARY_CARD);
         setContentPane(cards);
 
@@ -48,9 +51,30 @@ public final class CafeWindow extends JFrame {
         cardLayout.show(cards, START_CARD);
     }
 
+    private void startNewGame(Difficulty difficulty) {
+        dayManager = new CafeDayManager();
+        currentDifficulty = difficulty;
+        startShift(difficulty);
+    }
+
+    private void startNextDay() {
+        dayManager.nextDay();
+        startShift(currentDifficulty);
+    }
+
     private void startShift(Difficulty difficulty) {
         CafeGame game = new CafeGame(difficulty.createScoringStrategy());
-        CafeShift shift = new CafeShift(game, new RandomCustomerSource(new Random()), CUSTOMERS_PER_SHIFT);
+
+        CafeShift shift = new CafeShift(
+                game,
+                new RandomCustomerSource(
+                        new Random(),
+                        dayManager.availableCustomerTypes()
+                ),
+                dayManager.customersForDay()
+        );
+
+        setTitle("Make My Own Cafe - Day " + dayManager.currentDay());
         CafeController controller = new CafeController(shift);
 
         if (gameScreen != null) {

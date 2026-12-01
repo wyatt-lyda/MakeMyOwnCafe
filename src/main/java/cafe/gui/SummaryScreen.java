@@ -17,7 +17,7 @@ public final class SummaryScreen extends PolkaDotPanel {
     private final JLabel averageLabel = createLabel(CafeTheme.HEADING_FONT);
     private final JLabel earnedLabel = createLabel(CafeTheme.HEADING_FONT);
     private final JLabel ratingLabel = createLabel(CafeTheme.HEADING_FONT);
-    private final CuteButton playAgainButton = new CuteButton("Play again");
+    private final CuteButton playAgainButton = new CuteButton("Next Day");
 
     public SummaryScreen(Runnable onPlayAgain) {
         setLayout(new GridBagLayout());
@@ -29,7 +29,7 @@ public final class SummaryScreen extends PolkaDotPanel {
         position.insets = new Insets(6, 0, 6, 0);
 
         JLabel title = createLabel(CafeTheme.TITLE_FONT);
-        title.setText("Shift complete!");
+        title.setText("Day complete!");
 
         position.gridy = 0;
         card.add(title, position);
