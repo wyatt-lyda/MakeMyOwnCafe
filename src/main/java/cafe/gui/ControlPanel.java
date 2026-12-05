@@ -65,7 +65,7 @@ public final class ControlPanel extends JPanel implements GameListener {
 
         row.add(new JLabel("   "));
         for (Temperature temperature : Temperature.values()) {
-            CuteButton button = new CuteButton(temperature == Temperature.HOT ? "Hot" : "Iced");
+            CuteButton button = new CuteButton(temperature.displayName());
             button.addActionListener(event -> controller.chooseTemperature(temperature));
             temperatureButtons.put(temperature, button);
             row.add(button);

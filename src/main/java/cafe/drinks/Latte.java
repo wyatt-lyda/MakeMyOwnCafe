@@ -2,7 +2,7 @@ package cafe.drinks;
 
 import java.util.Map;
 
-public final class Latte extends Drink {
+public final class Latte extends BaseDrink {
     public Latte(Temperature temperature, Map<String, Integer> ingredients) {
         super(temperature, ingredients);
     }

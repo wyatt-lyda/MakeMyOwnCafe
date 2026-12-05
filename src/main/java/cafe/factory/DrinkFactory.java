@@ -7,6 +7,7 @@ import cafe.drinks.Mocha;
 import cafe.drinks.Temperature;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public final class DrinkFactory {
@@ -23,7 +24,16 @@ public final class DrinkFactory {
 
     /** A fresh cup of the given drink with nothing added yet. */
     public static Drink createEmptyDrink(String type, Temperature temperature) {
-        return create(type, temperature, Map.of());
+        if (type == null) {
+            throw new IllegalArgumentException("Drink type cannot be null");
+        }
+
+        return switch (type.toLowerCase(Locale.ROOT)) {
+            case "latte" -> new Latte(temperature, Map.of());
+            case "cappuccino" -> new Cappuccino(temperature, Map.of());
+            case "mocha" -> new Mocha(temperature, Map.of());
+            default -> throw new IllegalArgumentException("Unknown drink type: " + type);
+        };
     }
 
     public static Drink create(

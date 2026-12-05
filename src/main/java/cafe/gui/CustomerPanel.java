@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.Locale;
 
 /**
  * VIEW: draws the customer and a speech bubble with their order. After the drink is served
@@ -100,7 +101,7 @@ public final class CustomerPanel extends JPanel implements GameListener {
     /** The lines of the speech bubble that describe an order, with ingredients in alphabetical order. */
     static List<String> describeOrder(Order order) {
         List<String> lines = new ArrayList<>();
-        String temperatureWord = order.temperature().name().toLowerCase();
+        String temperatureWord = order.temperature().displayName().toLowerCase(Locale.ROOT);
         lines.add("One " + temperatureWord + " " + order.drinkType() + ", please:");
 
         for (Map.Entry<String, Integer> ingredient : new TreeMap<>(order.ingredients()).entrySet()) {

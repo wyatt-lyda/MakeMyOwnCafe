@@ -66,8 +66,7 @@ public final class CupPanel extends JPanel implements GameListener {
     }
 
     static String describeDrink(Drink drink) {
-        String temperatureWord = drink.temperature() == Temperature.HOT ? "Hot" : "Iced";
-        return temperatureWord + " " + drink.name();
+        return drink.temperature().displayName() + " " + drink.name();
     }
 
     static String describeIngredients(Drink drink) {

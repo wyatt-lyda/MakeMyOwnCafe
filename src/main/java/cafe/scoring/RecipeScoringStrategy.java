@@ -3,28 +3,34 @@ package cafe.scoring;
 import cafe.drinks.Drink;
 import cafe.drinks.Order;
 
+import java.util.HashSet;
+import java.util.Set;
+
+import static cafe.scoring.ScoreWeights.*;
+
 public final class RecipeScoringStrategy implements ScoringStrategy {
     @Override
     public int score(Order order, Drink drink) {
         int score = 0;
 
-        if (order.drinkType().equalsIgnoreCase(drink.name())) score += 40;
-        if (order.temperature() == drink.temperature()) score += 20;
+        if (order.drinkType().equalsIgnoreCase(drink.name())) score += DRINK_TYPE_POINTS;
+        if (order.temperature() == drink.temperature()) score += TEMPERATURE_POINTS;
 
-        // Count the matching ingredients first and divide once at the end.
-        // (Dividing 40 by the ingredient count for each ingredient loses points to rounding:
+        // Everything that was ordered OR put in the cup counts, so adding something nobody asked for costs points.
+        // Count the matches first and divide once at the end. (Dividing per ingredient loses points to rounding:
         // with 3 ingredients a perfect drink would score 39 instead of 40.)
+        Set<String> ingredientNames = new HashSet<>(order.ingredients().keySet());
+        ingredientNames.addAll(drink.ingredients().keySet());
         int matchingIngredients = 0;
-        for (var ingredient : order.ingredients().entrySet()) {
-            int requested = ingredient.getValue();
-            int made = drink.ingredients().getOrDefault(ingredient.getKey(), 0);
-
+        for (String ingredientName : ingredientNames) {
+            int requested = order.ingredients().getOrDefault(ingredientName, 0);
+            int made = drink.ingredients().getOrDefault(ingredientName, 0);
             if (requested == made) {
                 matchingIngredients++;
             }
         }
-        score += 40 * matchingIngredients / Math.max(1, order.ingredients().size());
+        score += INGREDIENT_POINTS * matchingIngredients / Math.max(1, ingredientNames.size());
 
-        return Math.min(score, 100);
+        return Math.min(score, PERFECT_SCORE);
     }
 }

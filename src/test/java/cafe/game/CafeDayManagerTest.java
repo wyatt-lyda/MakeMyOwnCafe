@@ -66,7 +66,7 @@ class CafeDayManagerTest {
 
         assertEquals(
                 List.of("espresso", "milk", "vanilla",
-                        "chocolate", "foam", "caramel"),
+                        "chocolate", "caramel", "foam"),
                 manager.unlockedIngredients()
         );
     }

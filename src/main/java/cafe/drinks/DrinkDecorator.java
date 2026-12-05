@@ -2,11 +2,10 @@ package cafe.drinks;
 
 import java.util.Map;
 
-public abstract class DrinkDecorator extends Drink {
-    protected final Drink drink;
+public abstract class DrinkDecorator implements Drink {
+    private final Drink drink;
 
-    protected DrinkDecorator(Drink drink){
-        super(drink.temperature(), Map.of() );
+    protected DrinkDecorator(Drink drink) {
         this.drink = drink;
     }
 

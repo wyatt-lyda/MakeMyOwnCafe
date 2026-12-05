@@ -2,8 +2,10 @@ package cafe.scoring;
 
 import cafe.drinks.Drink;
 import cafe.drinks.Order;
+import static cafe.scoring.ScoreWeights.*;
 
-import java.util.Map;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * The forgiving ("Cozy") scorer: close ingredient amounts earn partial credit instead of
@@ -27,22 +29,23 @@ public final class PartialCreditScoringStrategy implements ScoringStrategy {
         }
         score += ingredientPoints(order, drink);
 
-        return (int) Math.round(Math.min(score, 100));
+        return (int) Math.min(score, PERFECT_SCORE);
     }
 
     private double ingredientPoints(Order order, Drink drink) {
-        if (order.ingredients().isEmpty()) {
+        Set<String> ingredientNames = new HashSet<>(order.ingredients().keySet());
+        ingredientNames.addAll(drink.ingredients().keySet());
+        if (ingredientNames.isEmpty()) {
             return INGREDIENT_POINTS;
         }
 
         double totalCloseness = 0;
-        for (Map.Entry<String, Integer> requested : order.ingredients().entrySet()) {
-            int requestedAmount = requested.getValue();
-            int madeAmount = drink.ingredients().getOrDefault(requested.getKey(), 0);
+        for (String ingredientName : ingredientNames) {
+            int requestedAmount = order.ingredients().getOrDefault(ingredientName, 0);
+            int madeAmount = drink.ingredients().getOrDefault(ingredientName, 0);
             totalCloseness += closeness(requestedAmount, madeAmount);
         }
-
-        return INGREDIENT_POINTS * totalCloseness / order.ingredients().size();
+        return INGREDIENT_POINTS * totalCloseness / ingredientNames.size();
     }
 
     /** 1.0 when the amounts match, 0.5 when one is half the other, 0.0 when one is missing. */

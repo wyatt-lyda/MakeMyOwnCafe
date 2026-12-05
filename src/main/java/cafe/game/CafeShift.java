@@ -11,6 +11,7 @@ import cafe.factory.IngredientFactory;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 
 /**
  * One work shift: a fixed number of customers, one after another.
@@ -65,6 +66,11 @@ public final class CafeShift {
 
     // ---------------------------------------------------------------- player actions
 
+    private void notifyListeners(Consumer<GameListener> event) {
+        for (GameListener listener : List.copyOf(listeners)) {
+            event.accept(listener);
+        }
+    }
     /** The next customer walks up. Only allowed when nobody is waiting and the shift is not over. */
     public void startNextCustomer() {
         if (isShiftOver()) {
@@ -77,9 +83,7 @@ public final class CafeShift {
         currentCustomer = customerSource.nextCustomer();
         currentDrink = null;
 
-        for (GameListener listener : List.copyOf(listeners)) {
-            listener.customerArrived(currentCustomer);
-        }
+        notifyListeners(listener -> listener.customerArrived(currentCustomer));
     }
 
     /** Puts a fresh, empty cup on the counter (also used to start over). */
@@ -122,19 +126,14 @@ public final class CafeShift {
         currentCustomer = null;
         currentDrink = null;
 
-        for (GameListener listener : List.copyOf(listeners)) {
-            listener.drinkServed(result);
-        }
+        notifyListeners(listener -> listener.drinkServed(result));
         if (isShiftOver()) {
             ShiftSummary summary = summary();
-            for (GameListener listener : List.copyOf(listeners)) {
-                listener.shiftFinished(summary);
-            }
+            notifyListeners(listener -> listener.shiftFinished(summary));
         }
         return result;
     }
 
-    // ---------------------------------------------------------------- queries (views read these)
 
     public List<String> unlockedIngredients() {
         return unlockedIngredients;
@@ -168,8 +167,6 @@ public final class CafeShift {
         return new ShiftSummary(customersServed, totalScore, totalEarnedCents);
     }
 
-    // ---------------------------------------------------------------- helpers
-
     /** The customer pays the menu price of the drink they ORDERED, scaled by how good it was. */
     private int menuPriceCents(Order order) {
         Drink orderedDrink = DrinkFactory.createEmptyDrink(order.drinkType(), order.temperature());
@@ -177,9 +174,7 @@ public final class CafeShift {
     }
 
     private void notifyDrinkChanged() {
-        for (GameListener listener : List.copyOf(listeners)) {
-            listener.drinkChanged(currentDrink);
-        }
+        notifyListeners(listener -> listener.drinkChanged(currentDrink));
     }
 
     private void requireCustomer() {

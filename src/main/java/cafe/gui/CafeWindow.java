@@ -27,7 +27,7 @@ public final class CafeWindow extends JFrame {
 
     private final CardLayout cardLayout = new CardLayout();
     private final JPanel cards = new JPanel(cardLayout);
-    private CafeDayManager dayManager = new CafeDayManager();
+    private CafeDayManager dayManager;
     private Difficulty currentDifficulty;
 
     private final SummaryScreen summaryScreen =
